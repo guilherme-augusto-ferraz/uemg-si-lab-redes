@@ -1,0 +1,45 @@
+sudo apt update
+sudo apt install dnsmasq
+sudo apt install --reinstall firmware-atheros firmware-linux-nonfree
+
+
+# iniciar Rogue AP com airmon
+sudo airmon-ng start wlan0 
+sudo airbase-ng -e "AP_Falso" -c 6 wlan0mon
+
+
+# iniciar com hostapd
+
+sudo cp /etc/dnsmasq.conf /etc/dnsmasq.backup
+sudo cp ./dnsmasq.conf /etc/dnsmasq.conf
+
+sudo hostapd -dd ./hostapd.conf
+
+sudo ip addr add 192.168.50.1/24 dev wlan0
+sudo ip link set wlan0 up
+sudo systemctl restart dnsmasq
+
+
+
+# se quiser que os dispositivos conectados tenham acesso a internet, através da placa de rede cabeada
+sudo iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
+sudo sysctl -w net.ipv4.ip_forward=1
+
+
+
+# reiniciar configurações de rede
+
+sudo systemctl stop NetworkManager
+sudo systemctl stop wpa_supplicant
+sudo pkill wpa_supplicant
+
+sudo rfkill unblock all
+sudo ip link set wlan0 down
+sudo iw reg set BR
+sudo ip link set wlan0 up
+
+
+sudo airmon-ng check kill
+sudo airmon-ng stop wlan0mon
+sudo systemctl stop NetworkManager
+sudo systemctl restart NetworkManager

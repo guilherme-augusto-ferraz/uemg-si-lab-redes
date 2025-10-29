@@ -1,0 +1,36 @@
+services:
+  ftp:
+    image: fauria/vsftpd
+    container_name: ftp-server
+    restart: unless-stopped
+    ports:
+      - "21:21"
+      - "21000-21010:21000-21010"
+    environment:
+      - FTP_USER=labuser
+      - FTP_PASS=labpassword
+      - PASV_ADDRESS=127.0.0.1
+      - PASV_MIN_PORT=21000
+      - PASV_MAX_PORT=21010
+      - LOG_STDOUT=1
+    volumes:
+      - ./ftp-data:/home/vsftpd
+
+  mysql:
+    image: mysql:8.0
+    container_name: lab_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: labdb
+      MYSQL_USER: labuser
+      MYSQL_PASSWORD: labpass
+    volumes:
+      - ./mysql/my.cnf:/etc/mysql/conf.d/my.cnf:r
+      - ./mysql/mysql_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+
+
+volumes:
+  mysql_data:
